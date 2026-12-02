@@ -1,0 +1,34 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: ecommerce-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ecommerce_source
+      POSTGRES_USER: ecom_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    ports:
+      - "5433:5432"
+
+    volumes:
+      - ecommerce_postgres_data:/var/lib/postgresql/data
+      - ./source_db/init:/docker-entrypoint-initdb.d:ro
+
+    networks:
+      - ecommerce_network
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecom_user -d ecommerce_source"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  ecommerce_postgres_data:
+
+networks:
+  ecommerce_network:
+    driver: bridge
